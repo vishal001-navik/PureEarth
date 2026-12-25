@@ -6,7 +6,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-apk:
@@ -44,7 +44,6 @@ jobs:
           echo "Using sdkmanager: $SDKMGR"
           yes | "$SDKMGR" --licenses > /dev/null 2>&1 || true
           "$SDKMGR" --install "platforms;android-36" "build-tools;36.0.0" "platform-tools"
-          ls -la "$SDK_DIR/platforms" "$SDK_DIR/build-tools"
 
       - name: Install web dependencies & build production bundle
         run: |
@@ -65,7 +64,7 @@ jobs:
       - name: Verify APK metadata & rename
         run: |
           APK_SRC="android/app/build/outputs/apk/debug/app-debug.apk"
-          APK_OUT="PureEarth-v1.0-Android-8-to-16.apk"
+          APK_OUT="PureEarth-v1.0.apk"
           cp "$APK_SRC" "$APK_OUT"
           ls -lh "$APK_OUT"
           AAPT2="$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -n 1)"
@@ -73,9 +72,23 @@ jobs:
             "$AAPT2" dump badging "$APK_OUT" | grep -E "package:|sdkVersion:|targetSdkVersion:|application-label:"
           fi
 
-      - name: Upload PureEarth APK artifact
+      - name: Publish direct .apk file on GitHub Release (no .zip!)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v1.0.0"
+          APK_OUT="PureEarth-v1.0.apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_OUT" --clobber
+          else
+            gh release create "$TAG" "$APK_OUT" \
+              --title "PureEarth v1.0 (Android 8 - 16)" \
+              --notes "Direct installable APK for Android 8.0 (API 26) through Android 16 (API 36). Tap PureEarth-v1.0.apk to download and install directly — no unzip required."
+          fi
+
+      - name: Upload PureEarth APK artifact (backup)
         uses: actions/upload-artifact@v4
         with:
           name: PureEarth-v1.0-Android-8-to-16-APK
-          path: PureEarth-v1.0-Android-8-to-16.apk
+          path: PureEarth-v1.0.apk
           retention-days: 30
