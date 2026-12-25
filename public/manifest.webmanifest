@@ -1,0 +1,18 @@
+{
+  "name": "PureEarth — Nature at Doorstep",
+  "short_name": "PureEarth",
+  "description": "Book verified home gardeners for balcony makeovers, terrace gardens, indoor styling & lawn care.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F6F0",
+  "theme_color": "#0B3D24",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/brand/pureearth-icon.jpg",
+      "sizes": "1080x1080",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

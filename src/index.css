@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+@theme {
+  --color-pe-forest: #0B3D24;
+  --color-pe-forest-deep: #04452D;
+  --color-pe-leaf: #2F7D32;
+  --color-pe-brand: #3D8400;
+  --color-pe-sage: #AED582;
+  --color-pe-mint: #E7F3DB;
+  --color-pe-ivory: #F7F6F0;
+  --color-pe-surface: #FFFFFF;
+  --color-pe-border: #E5E7DC;
+  --color-pe-peach: #FDE2CF;
+  --color-pe-peach-ink: #8A3D17;
+  --color-pe-ink: #0D2618;
+  --color-pe-muted: #526658;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Smooth scrollbar hiding for horizontal pill rows */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Safe area helpers for Android 8-16 cutouts & gesture bars */
+.pt-safe {
+  padding-top: max(env(safe-area-inset-top, 0px), 10px);
+}
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 10px);
+}
+.mb-safe {
+  margin-bottom: max(env(safe-area-inset-bottom, 0px), 8px);
+}
+
+/* Subtle organic shadow & press feedback */
+.pe-card {
+  background: #ffffff;
+  border: 1px solid #e5e7dc;
+  box-shadow: 0 4px 18px rgba(11, 61, 36, 0.04);
+}
+.pe-hero-shadow {
+  box-shadow: 0 14px 36px rgba(11, 61, 36, 0.16);
+}
+.pe-nav-shadow {
+  box-shadow: 0 12px 32px rgba(4, 69, 45, 0.28);
+}
+
+@keyframes pe-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-pe-in {
+  animation: pe-fade-up 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pe-slide-sheet {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+.animate-pe-sheet {
+  animation: pe-slide-sheet 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Crisp tabular rupee numerals */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
