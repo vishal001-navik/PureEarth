@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Lock,
   Unlock,
@@ -245,14 +246,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         </button>
       </div>
 
-      {/* Sub-Nav Pills */}
-      <div className="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto pb-1">
+      {/* Sub-Nav Grid — all 5 sections visible on 360-400px phones with zero horizontal scroll */}
+      <div className="mt-3 grid grid-cols-5 gap-1 rounded-[18px] border border-[#E5E7DC] bg-white p-1">
         {[
-          { id: 'overview', label: 'Overview', icon: Sliders },
-          { id: 'pricing', label: 'Pricing', icon: Leaf },
-          { id: 'bookings', label: `Orders (${metrics.pendingBookings})`, icon: CalendarCheck2 },
-          { id: 'gardeners', label: `Mali (${metrics.pendingGardeners})`, icon: Users },
-          { id: 'settings', label: 'Settings', icon: Settings },
+          { id: 'overview', label: 'Stats', icon: Sliders, badge: 0 },
+          { id: 'pricing', label: 'Pricing', icon: Leaf, badge: 0 },
+          { id: 'bookings', label: 'Orders', icon: CalendarCheck2, badge: metrics.pendingBookings },
+          { id: 'gardeners', label: 'Mali', icon: Users, badge: metrics.pendingGardeners },
+          { id: 'settings', label: 'Settings', icon: Settings, badge: 0 },
         ].map((item) => {
           const Icon = item.icon;
           const active = section === item.id;
@@ -261,14 +262,17 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               key={item.id}
               type="button"
               onClick={() => setSection(item.id as AdminSection)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-[12px] font-bold ${
-                active
-                  ? 'bg-[#0B3D24] text-white'
-                  : 'border border-[#E5E7DC] bg-white text-[#435749]'
+              className={`relative flex flex-col items-center justify-center rounded-[13px] px-1 py-2 text-[10px] font-bold transition-colors ${
+                active ? 'bg-[#0B3D24] text-white' : 'text-[#435749] hover:bg-[#F7F6F0]'
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
-              {item.label}
+              <span className="mt-1 leading-none">{item.label}</span>
+              {item.badge > 0 && !active && (
+                <span className="absolute right-1 top-1 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-[#FDE2CF] px-1 text-[8.5px] font-extrabold text-[#8A3D17]">
+                  {item.badge}
+                </span>
+              )}
             </button>
           );
         })}
@@ -1037,124 +1041,128 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         </div>
       )}
 
-      {/* Service Editor Modal */}
-      {editingService && (
-        <div className="fixed inset-0 z-[60] flex items-end justify-center bg-[#061A10]/60 backdrop-blur-[2px]">
-          <div className="animate-pe-sheet max-h-[90dvh] w-full max-w-[440px] overflow-y-auto rounded-t-[30px] bg-[#F7F6F0] p-5 pb-safe shadow-2xl">
-            <h3 className="text-[18px] font-extrabold text-[#0B3D24]">Edit Service & Pricing</h3>
-            <div className="mt-3 space-y-3">
-              <input
-                type="text"
-                value={editingService.title}
-                onChange={(e) => setEditingService({ ...editingService, title: e.target.value })}
-                placeholder="Service Title *"
-                className="w-full rounded-[14px] border border-[#DCE3D4] bg-white px-3.5 py-2.5 text-[13.5px] font-bold"
-              />
-              <input
-                type="text"
-                value={editingService.subtitle}
-                onChange={(e) => setEditingService({ ...editingService, subtitle: e.target.value })}
-                placeholder="Short subtitle"
-                className="w-full rounded-[14px] border border-[#DCE3D4] bg-white px-3.5 py-2 text-[12.5px]"
-              />
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="text-[11px] font-bold text-[#526658]">Customer Price (₹)</label>
-                  <input
-                    type="number"
-                    min={99}
-                    value={editingService.price}
-                    onChange={(e) =>
-                      setEditingService({ ...editingService, price: Math.max(0, Number(e.target.value) || 0) })
-                    }
-                    className="tabular mt-1 w-full rounded-[12px] border border-[#DCE3D4] bg-white px-3 py-2 text-[14px] font-extrabold text-[#2F7D32]"
-                  />
+      {/* Service Editor Modal — portaled to body so transform ancestors never trap fixed overlay */}
+      {editingService &&
+        createPortal(
+          <div className="fixed inset-0 z-[80] flex items-end justify-center bg-[#061A10]/65 backdrop-blur-[2px]">
+            <div className="animate-pe-sheet flex max-h-[90dvh] w-full max-w-[440px] flex-col overflow-hidden rounded-t-[30px] bg-[#F7F6F0] shadow-2xl">
+              <div className="border-b border-[#E5E7DC] px-5 py-3.5">
+                <h3 className="text-[18px] font-extrabold text-[#0B3D24]">Edit Service & Pricing</h3>
+              </div>
+              <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
+                <input
+                  type="text"
+                  value={editingService.title}
+                  onChange={(e) => setEditingService({ ...editingService, title: e.target.value })}
+                  placeholder="Service Title *"
+                  className="w-full rounded-[14px] border border-[#DCE3D4] bg-white px-3.5 py-2.5 text-[13.5px] font-bold"
+                />
+                <input
+                  type="text"
+                  value={editingService.subtitle}
+                  onChange={(e) => setEditingService({ ...editingService, subtitle: e.target.value })}
+                  placeholder="Short subtitle"
+                  className="w-full rounded-[14px] border border-[#DCE3D4] bg-white px-3.5 py-2 text-[12.5px]"
+                />
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="text-[11px] font-bold text-[#526658]">Customer Price (₹)</label>
+                    <input
+                      type="number"
+                      min={99}
+                      value={editingService.price}
+                      onChange={(e) =>
+                        setEditingService({ ...editingService, price: Math.max(0, Number(e.target.value) || 0) })
+                      }
+                      className="tabular mt-1 w-full rounded-[12px] border border-[#DCE3D4] bg-white px-3 py-2 text-[14px] font-extrabold text-[#2F7D32]"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-bold text-[#526658]">
+                      Mali Payout % <span className="font-normal">(blank = default)</span>
+                    </label>
+                    <input
+                      type="number"
+                      min={20}
+                      max={95}
+                      value={editingService.gardenerPayoutPercent ?? ''}
+                      placeholder={`${100 - settings.defaultCommissionPercent}`}
+                      onChange={(e) =>
+                        setEditingService({
+                          ...editingService,
+                          gardenerPayoutPercent: e.target.value ? Number(e.target.value) : undefined,
+                        })
+                      }
+                      className="tabular mt-1 w-full rounded-[12px] border border-[#DCE3D4] bg-white px-3 py-2 text-[13.5px] font-bold"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="text-[11px] font-bold text-[#526658]">
-                    Mali Payout % <span className="font-normal">(blank = default)</span>
-                  </label>
-                  <input
-                    type="number"
-                    min={20}
-                    max={95}
-                    value={editingService.gardenerPayoutPercent ?? ''}
-                    placeholder={`${100 - settings.defaultCommissionPercent}`}
+                <div className="grid grid-cols-2 gap-2">
+                  <select
+                    value={editingService.category}
                     onChange={(e) =>
                       setEditingService({
                         ...editingService,
-                        gardenerPayoutPercent: e.target.value ? Number(e.target.value) : undefined,
+                        category: e.target.value as Exclude<ServiceCategory, 'All'>,
                       })
                     }
-                    className="tabular mt-1 w-full rounded-[12px] border border-[#DCE3D4] bg-white px-3 py-2 text-[13.5px] font-bold"
+                    className="rounded-[12px] border border-[#DCE3D4] bg-white px-3 py-2 text-[12.5px] font-semibold"
+                  >
+                    {CATEGORIES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    value={editingService.image}
+                    onChange={(e) => setEditingService({ ...editingService, image: e.target.value })}
+                    className="rounded-[12px] border border-[#DCE3D4] bg-white px-3 py-2 text-[12.5px] font-semibold"
+                  >
+                    {IMAGE_PRESETS.map((p) => (
+                      <option key={p.path} value={p.path}>
+                        Photo: {p.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    value={editingService.duration}
+                    onChange={(e) => setEditingService({ ...editingService, duration: e.target.value })}
+                    placeholder="Duration (e.g. 2–3 hrs)"
+                    className="rounded-[12px] border border-[#DCE3D4] bg-white px-3 py-2 text-[12.5px]"
+                  />
+                  <input
+                    type="text"
+                    value={editingService.teamSize}
+                    onChange={(e) => setEditingService({ ...editingService, teamSize: e.target.value })}
+                    placeholder="Team (e.g. 2 Experts)"
+                    className="rounded-[12px] border border-[#DCE3D4] bg-white px-3 py-2 text-[12.5px]"
                   />
                 </div>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <select
-                  value={editingService.category}
+                <textarea
+                  rows={2}
+                  value={editingService.description}
+                  onChange={(e) => setEditingService({ ...editingService, description: e.target.value })}
+                  placeholder="Full service description..."
+                  className="w-full rounded-[12px] border border-[#DCE3D4] bg-white px-3 py-2 text-[12.5px]"
+                />
+                <textarea
+                  rows={3}
+                  value={editingService.includes.join('\n')}
                   onChange={(e) =>
                     setEditingService({
                       ...editingService,
-                      category: e.target.value as Exclude<ServiceCategory, 'All'>,
+                      includes: e.target.value.split('\n').filter((line) => line.trim() !== ''),
                     })
                   }
-                  className="rounded-[12px] border border-[#DCE3D4] bg-white px-3 py-2 text-[12.5px] font-semibold"
-                >
-                  {CATEGORIES.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  value={editingService.image}
-                  onChange={(e) => setEditingService({ ...editingService, image: e.target.value })}
-                  className="rounded-[12px] border border-[#DCE3D4] bg-white px-3 py-2 text-[12.5px] font-semibold"
-                >
-                  {IMAGE_PRESETS.map((p) => (
-                    <option key={p.path} value={p.path}>
-                      Photo: {p.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="text"
-                  value={editingService.duration}
-                  onChange={(e) => setEditingService({ ...editingService, duration: e.target.value })}
-                  placeholder="Duration (e.g. 2–3 hrs)"
-                  className="rounded-[12px] border border-[#DCE3D4] bg-white px-3 py-2 text-[12.5px]"
-                />
-                <input
-                  type="text"
-                  value={editingService.teamSize}
-                  onChange={(e) => setEditingService({ ...editingService, teamSize: e.target.value })}
-                  placeholder="Team (e.g. 2 Experts)"
-                  className="rounded-[12px] border border-[#DCE3D4] bg-white px-3 py-2 text-[12.5px]"
+                  placeholder="One included item per line..."
+                  className="w-full rounded-[12px] border border-[#DCE3D4] bg-white px-3 py-2 text-[12px]"
                 />
               </div>
-              <textarea
-                rows={2}
-                value={editingService.description}
-                onChange={(e) => setEditingService({ ...editingService, description: e.target.value })}
-                placeholder="Full service description..."
-                className="w-full rounded-[12px] border border-[#DCE3D4] bg-white px-3 py-2 text-[12.5px]"
-              />
-              <textarea
-                rows={3}
-                value={editingService.includes.join('\n')}
-                onChange={(e) =>
-                  setEditingService({
-                    ...editingService,
-                    includes: e.target.value.split('\n').filter((line) => line.trim() !== ''),
-                  })
-                }
-                placeholder="One included item per line..."
-                className="w-full rounded-[12px] border border-[#DCE3D4] bg-white px-3 py-2 text-[12px]"
-              />
-              <div className="flex gap-2 pt-2">
+              <div className="flex gap-2 border-t border-[#E5E7DC] bg-[#F7F6F0] px-5 py-3.5 pb-safe">
                 <button
                   type="button"
                   onClick={() => {
@@ -1175,9 +1183,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 </button>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 };

@@ -233,14 +233,18 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       <div className="animate-pe-sheet relative flex max-h-[94dvh] w-full max-w-[440px] flex-col overflow-hidden rounded-t-[32px] bg-[#F7F6F0] shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#E5E7DC] bg-[#F7F6F0] px-4 py-3.5">
-          <button
-            type="button"
-            onClick={() => (step === 1 ? onClose() : setStep((s) => (s - 1) as 1 | 2))}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#0B3D24] border border-[#E5E7DC] active:scale-95"
-            aria-label={step === 1 ? 'Close' : 'Back'}
-          >
-            {step === 1 ? <X className="h-4.5 w-4.5" /> : <ChevronLeft className="h-5 w-5" />}
-          </button>
+          {step === 1 ? (
+            <div className="h-9 w-9" aria-hidden="true" />
+          ) : (
+            <button
+              type="button"
+              onClick={() => setStep((s) => (s - 1) as 1 | 2)}
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#0B3D24] border border-[#E5E7DC] active:scale-95"
+              aria-label="Back"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+          )}
           <div className="text-center">
             <h2 className="text-[15px] font-extrabold text-[#0B3D24]">
               {step === 1 ? 'Customize Visit' : step === 2 ? 'Doorstep Address' : 'Payment & Confirm'}
