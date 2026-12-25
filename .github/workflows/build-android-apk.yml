@@ -26,13 +26,25 @@ jobs:
           distribution: "temurin"
           java-version: "21"
 
-      - name: Setup Android SDK (API 36)
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android 16 (API 36) SDK & Build Tools
+      - name: Locate Android SDK & install API 36 (Android 16)
         run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager --install "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          SDKMGR="$(command -v sdkmanager || find "$SDK_DIR/cmdline-tools" -name sdkmanager 2>/dev/null | sort -V | tail -n 1)"
+          if [ -z "$SDKMGR" ]; then
+            echo "Downloading Android cmdline-tools..."
+            mkdir -p "$SDK_DIR/cmdline-tools"
+            curl -sSL -o /tmp/cmdline-tools.zip "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip"
+            unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-extract
+            rm -rf "$SDK_DIR/cmdline-tools/latest"
+            mv /tmp/cmdline-extract/cmdline-tools "$SDK_DIR/cmdline-tools/latest"
+            SDKMGR="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          echo "Using sdkmanager: $SDKMGR"
+          yes | "$SDKMGR" --licenses > /dev/null 2>&1 || true
+          "$SDKMGR" --install "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+          ls -la "$SDK_DIR/platforms" "$SDK_DIR/build-tools"
 
       - name: Install web dependencies & build production bundle
         run: |
